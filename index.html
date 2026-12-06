@@ -37,15 +37,17 @@ p{margin:0}a{color:inherit}
 .nav .wrap{display:flex;align-items:center;gap:18px;padding:12px max(5vw,18px);max-width:none}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 21px "DM Sans",sans-serif;color:var(--ink)}
 .logo span b{color:var(--acc)}
-.links{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.links{display:flex;gap:4px;flex-wrap:nowrap;white-space:nowrap;margin-left:auto}
 .links a{padding:10px 12px;border-radius:10px;text-decoration:none;font-size:15px;color:var(--body)}
 .links a:hover{background:var(--tint)}
 .nav .btn{min-height:42px;padding:0 18px}
-@media(max-width:860px){.links{display:none}.nav .signin{margin-left:auto}}
+.nav .btn,.signin{white-space:nowrap;flex:none}
+@media(max-width:1040px){nav.links{display:none}.nav .signin{margin-left:auto}}
+@media(max-width:480px){.nav .signin{display:none!important}.nav .btn{margin-left:auto}}
 </style>
 <header class="nav"><div class="wrap">
 <a class="logo" href="#top" aria-label="Monopolis.ai home"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#10302A"/><path d="M32 12 50 28H14Z" fill="#1F8A5B" stroke="#7FD1A8" stroke-width="2" stroke-linejoin="round"/><rect x="18" y="26" width="28" height="24" rx="5" fill="#F6F8F4"/><rect x="22" y="30" width="20" height="10" rx="4" fill="#10302A"/><circle cx="27.5" cy="35" r="2" fill="#7FD1A8"/><circle cx="36.5" cy="35" r="2" fill="#7FD1A8"/><rect x="29" y="42" width="6" height="8" rx="1.5" fill="#1F8A5B"/><circle cx="32" cy="9" r="2.6" fill="#F2B544"/></svg><span>Monopolis<b>.ai</b></span></a>
-<nav class="links" aria-label="Main"><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#for">For landlords</a><a href="#for" data-role="contractors">For contractors</a></nav>
+<nav class="links" aria-label="Main"><a href="#how">How it works</a><a href="#dashboard">Dashboard</a><a href="#pricing">Pricing</a><a href="#for">For landlords</a><a href="#for" data-role="contractors">For contractors</a></nav>
 <a class="links signin" style="display:flex" href="https://monopolys.ai/"><span style="padding:10px 12px;font-size:15px">Sign in</span></a>
 <a class="btn" href="https://monopolys.ai/">Start free</a>
 </div></header>
@@ -59,10 +61,10 @@ p{margin:0}a{color:inherit}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
 .hero .btn.ghost{color:#F6F8F4;box-shadow:inset 0 0 0 2px #2C5A4F}
 .assure{margin-top:16px;font-size:14px;color:#8FB3A5}
-.scene{position:relative;min-height:440px}
-.scene svg.house{position:absolute;right:2%;top:0;width:min(300px,62%);height:auto;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35))}
+.scene{position:relative;min-height:480px}
+.scene svg.house{position:absolute;right:2%;top:0;width:min(280px,58%);height:auto;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35))}
 .feed{position:absolute;left:0;bottom:0;width:min(420px,96%);background:#F6F8F4;border-radius:20px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);color:#10302A}
-.feed h3{font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.feed h3{color:#10302A;font-size:15px;display:flex;justify-content:space-between;align-items:center}
 .feed h3 small{font:600 12px Inter,sans-serif;color:#1F8A5B;display:flex;align-items:center;gap:6px}
 .feed h3 small::before{content:"";width:8px;height:8px;border-radius:50%;background:#1F8A5B;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.3}}
@@ -119,6 +121,66 @@ p{margin:0}a{color:inherit}
 <section class="band feat" id="features"><div class="wrap">
 <p class="kicker">What Monopolis does for you</p><h2>The jobs a managing agent does, done for you</h2>
 <div class="fgrid" id="fgrid"></div>
+</div></section>
+
+<style>
+.dash{margin-top:32px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,2.4vw,28px);box-shadow:0 20px 50px rgba(16,48,42,.08)}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dhead b{font:700 18px "DM Sans",sans-serif;color:var(--ink)}.dhead span{font-size:13px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.kpi{border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi small{display:block;font-size:13px;color:var(--muted)}.kpi strong{display:block;font:700 26px "DM Sans",sans-serif;color:var(--ink);margin-top:4px}.kpi em{font-style:normal;font-size:13px;color:var(--acc)}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.dbox{border:1px solid var(--line);border-radius:16px;padding:16px}
+.dbox h3{font-size:16px}
+.rbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:12px 0 8px}.rbar i{display:block;height:100%;width:71%;background:var(--acc)}
+.dbox p{font-size:14px;margin:0}
+.alerts{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px;font-size:14px}
+.alerts li{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start}
+.alerts .tag{flex:none;font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:999px;background:#FBEDE6;color:#9A3412}.alerts .tag.ok{background:#E2F3EA;color:#1F7A50}.alerts .tag.inf{background:#E6EEF8;color:#24518A}
+.ptab{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.ptab th{text-align:left;font:600 12px Inter,sans-serif;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.ptab td{padding:10px;border-bottom:1px solid var(--line);color:var(--body)}.ptab td:first-child{color:var(--ink);font-weight:600}
+.ptab .n{text-align:right;font-variant-numeric:tabular-nums}
+.st{font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:999px;background:#E2F3EA;color:#1F7A50;white-space:nowrap}.st.w{background:#FBEDE6;color:#9A3412}
+.ptab tfoot td{font-weight:600;color:var(--ink);border-bottom:0}
+.tscroll{overflow-x:auto}
+.dnote{margin-top:12px;font-size:13px;color:var(--muted)}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.drow{grid-template-columns:1fr}}
+@media(max-width:560px){.ptab .hm,.ptab .hv{display:none}.kpi strong{font-size:22px}}
+</style>
+<section class="band" id="dashboard"><div class="wrap">
+<p class="kicker">Your dashboard</p><h2>Everything you own, at a glance</h2>
+<p class="sub" style="margin-top:14px;max-width:62ch">One screen shows what your portfolio is worth, what it earns, what's been paid and what needs you. It updates as rent arrives and jobs get done.</p>
+<div class="dash" role="img" aria-label="Example portfolio dashboard: four properties worth £1.435m, £7,200 a month in rent, 6.0% gross yield, 40% loan to value.">
+<div class="dhead"><b>Portfolio overview</b><span>Example portfolio · 4 properties</span></div>
+<div class="kpis">
+<div class="kpi"><small>Portfolio value</small><strong>£1.435m</strong><em>4 properties</em></div>
+<div class="kpi"><small>Rent a month</small><strong>£7,200</strong><em>£86,400 a year</em></div>
+<div class="kpi"><small>Gross yield</small><strong>6.0%</strong><em>across the portfolio</em></div>
+<div class="kpi"><small>Equity</small><strong>£861k</strong><em>40% loan to value</em></div>
+</div>
+<div class="drow">
+<div class="dbox"><h3>Rent this month</h3><div class="rbar"><i></i></div><p><b style="color:var(--ink)">£5,100 of £7,200 received</b> · 3 of 4 tenants paid. 14 Elm Road is 4 days late; a reminder has been sent.</p></div>
+<div class="dbox"><h3>Needs attention</h3><ul class="alerts">
+<li><span class="tag">18 days</span><span>Gas safety certificate, 14 Elm Road: engineer booked for <span data-d="9"></span>.</span></li>
+<li><span class="tag inf">Mortgage</span><span>Fixed rate on 31 Mill Street ends <span data-d="74"></span>. Compare remortgage options.</span></li>
+<li><span class="tag inf">Insurance</span><span>Landlord policy on 5 Orchard Close renews <span data-d="30"></span>.</span></li>
+<li><span class="tag ok">Done</span><span>Boiler repair at 8 Park Lane closed.</span></li></ul></div>
+</div>
+<div class="dbox" style="margin-top:12px"><h3>How each property is performing</h3>
+<div class="tscroll"><table class="ptab">
+<thead><tr><th>Property</th><th class="n hv">Value</th><th class="n">Rent a month</th><th class="n">Yield</th><th class="hm">Status</th></tr></thead>
+<tbody>
+<tr><td>14 Elm Road, London E8</td><td class="n hv">£420,000</td><td class="n">£2,100</td><td class="n">6.0%</td><td class="hm"><span class="st w">Rent late</span></td></tr>
+<tr><td>8 Park Lane, Croydon CR0</td><td class="n hv">£465,000</td><td class="n">£2,250</td><td class="n">5.8%</td><td class="hm"><span class="st">All good</span></td></tr>
+<tr><td>31 Mill Street, Manchester M4</td><td class="n hv">£210,000</td><td class="n">£1,150</td><td class="n">6.6%</td><td class="hm"><span class="st w">Fix ending</span></td></tr>
+<tr><td>5 Orchard Close, Bristol BS3</td><td class="n hv">£340,000</td><td class="n">£1,700</td><td class="n">6.0%</td><td class="hm"><span class="st">All good</span></td></tr>
+</tbody>
+<tfoot><tr><td>Total</td><td class="n hv">£1,435,000</td><td class="n">£7,200</td><td class="n">6.0%</td><td class="hm"></td></tr></tfoot>
+</table></div></div>
+<p class="dnote">Example figures for illustration. Your dashboard uses your own properties, rent and mortgage details.</p>
+</div>
 </div></section>
 
 <style>
@@ -227,7 +289,7 @@ footer{background:#0B241F;color:#8FB3A5;font-size:14px}
 </style>
 <footer class="band"><div class="wrap">
 <div class="fcols">
-<div><h3>Product</h3><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#demo">Demo</a><a href="https://monopolys.ai/">Sign in</a></div>
+<div><h3>Product</h3><a href="#how">How it works</a><a href="#dashboard">Dashboard</a><a href="#pricing">Pricing</a><a href="#demo">Demo</a><a href="https://monopolys.ai/">Sign in</a></div>
 <div><h3>Who it's for</h3><a href="#for" data-role="landlords">Landlords</a><a href="#for" data-role="portfolio">Portfolio landlords</a><a href="#for" data-role="contractors">Contractors</a><a href="#for" data-role="tenants">Tenants</a><a href="#for" data-role="accountants">Accountants</a></div>
 <div><h3>Company</h3><a href="#top">About</a><span style="display:block;padding:5px 0;color:#BFD6CC">ae@monopolys.ai</span></div>
 <div><h3>Legal</h3><a href="#legal">Privacy notice</a><a href="#legal">Terms of service</a><a href="#legal">Cookie policy</a></div>
@@ -253,12 +315,12 @@ document.getElementById('fgrid').innerHTML=feats.map(f=>`<div class="f">${ic(f[2
 const roles={
 landlords:['Landlords','Stay legal and get paid, without the spreadsheet.','Monopolis keeps track of every certificate and rent payment, and handles the chasing for you.',['A compliance checklist for each property','Rent reminders and polite chasing when a payment is late','Repairs reported by your tenant with photos, booked with a vetted trade','Help preparing for the Renters\' Rights Act changes','Your first property set up in minutes'],'Start free'],
 portfolio:['Portfolio landlords','Your whole portfolio: yield, debt and every deadline in one view.','See value, equity and loan-to-value across every property, and know what to hold, refinance or sell.',['Portfolio value, yield, equity and LTV, updated as you go','Hold, sell or refinance insights from market data','Bulk upload by spreadsheet','Read-only logins for your accountant','Lower per-property pricing above 10 homes'],'Start free'],
-contractors:['Contractors','Local jobs, clear details.','Get repair jobs from landlords on Monopolis, with photos and access details up front.',['Photos, tenant contact and access notes with every job','Quote and invoice in one place','Free for contractors'],'Join as a contractor'],
+contractors:['Contractors','Local jobs, clear details.','Get repair jobs from landlords on Monopolis, with photos and access details up front.',['Photos, tenant contact and access notes with every job','Quote and invoice in one place','Free for contractors'],'Join as a contractor','mailto:ae@monopolys.ai?subject=Contractor%20sign-up%20-%20Monopolis.ai'],
 tenants:['Tenants','Report a repair in a minute. See what\'s due.','Your landlord uses Monopolis to look after your home. It\'s free for you.',['Report repairs with photos and follow progress','See rent due and your documents','Give notice in a message','Message by app, email or WhatsApp'],'Tenants join by invitation from their landlord'],
-accountants:['Accountants','Clean property figures for every client.','Read-only access to your clients\' income and expenses, organised by property.',['Income and expense records by property and tax year','Year-end pack per client','Exports for Xero and QuickBooks'],'Request accountant access']};
+accountants:['Accountants','Clean property figures for every client.','Read-only access to your clients\' income and expenses, organised by property.',['Income and expense records by property and tax year','Year-end pack per client','Exports for Xero and QuickBooks'],'Request accountant access','mailto:ae@monopolys.ai?subject=Accountant%20access%20-%20Monopolis.ai']};
 const rt=document.getElementById('roles'),rv=document.getElementById('role');
 const showRole=k=>{const r=roles[k];rt.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
-rv.innerHTML=`<div class="role" role="tabpanel"><div><h3>${r[1]}</h3><p class="sub">${r[2]}</p>${k==='tenants'?`<p style="margin-top:22px;font-weight:600;color:var(--ink)">${r[4]}</p>`:`<a class="btn" href="https://monopolys.ai/">${r[4]}</a>`}</div><ul>${r[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`};
+rv.innerHTML=`<div class="role" role="tabpanel"><div><h3>${r[1]}</h3><p class="sub">${r[2]}</p>${k==='tenants'?`<p style="margin-top:22px;font-weight:600;color:var(--ink)">${r[4]}</p>`:`<a class="btn" href="${r[5]||'https://monopolys.ai/'}">${r[4]}</a>`}</div><ul>${r[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`};
 rt.innerHTML=Object.entries(roles).map(([k,r])=>`<button role="tab" data-k="${k}">${r[0]}</button>`).join('');
 rt.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showRole(b.dataset.k)});
 document.querySelectorAll('[data-role]').forEach(a=>a.addEventListener('click',()=>showRole(a.dataset.role)));
