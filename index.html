@@ -372,5 +372,117 @@ view.addEventListener('click',e=>{const t=e.target;if(t.id==='next')i++;else if(
 render();
 }
 </script>
+<style>
+.qz{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(6,24,15,.55);backdrop-filter:blur(4px)}
+.qz.open{display:flex}
+.qz-card{background:var(--card);color:var(--body);width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:22px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.35);position:relative}
+.qz-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:var(--tint);color:var(--ink);font-size:22px;cursor:pointer}
+.qz-prog{display:flex;gap:6px;margin:4px 48px 18px 0}.qz-prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}.qz-prog i.on{background:var(--acc)}
+.qz h2{font-size:clamp(22px,3vw,28px)}.qz .qz-sub{margin-top:8px;font-size:15px}
+.qz-opts{display:grid;gap:10px;margin-top:18px}
+.qz-opt{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer;text-align:left}
+.qz-opt[aria-pressed=true]{border-color:var(--acc);background:var(--tint)}
+.qz-opt small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.qz label{display:block;font:600 14px Inter,sans-serif;color:var(--ink);margin-top:14px}
+.qz input[type=text],.qz input[type=email]{width:100%;min-height:50px;margin-top:6px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px Inter,sans-serif}
+.qz input:focus{outline:3px solid var(--amber);outline-offset:1px}
+.qz-note{margin-top:12px;font-size:13px;color:var(--muted)}.qz-note a{color:var(--acc)}
+.qz-err{margin-top:10px;font-size:14px;color:#B42318;display:none}
+.qz-nav{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.qz-nav .btn{flex:1}
+.qz-plan{margin-top:16px;padding:18px;border-radius:16px;background:var(--tint)}
+.qz-plan b{color:var(--ink);font:700 22px "DM Sans",sans-serif;display:block}
+.qz-plan ul{margin:10px 0 0;padding-left:18px;display:grid;gap:4px;font-size:15px}
+.qz-save{margin-top:12px;font-size:15px;color:var(--ink);font-weight:600}
+</style>
+<div class="qz" id="qz" role="dialog" aria-modal="true" aria-labelledby="qz-h">
+<div class="qz-card"><button class="qz-x" id="qz-x" aria-label="Close">×</button>
+<div class="qz-prog" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="qz-body"></div></div></div>
+<script>
+{
+// Lead capture. Leads go to the Monopolis CRM (Google Sheet) through a Zapier webhook.
+const LEAD_WEBHOOK = '';
+const APP = 'https://app.monopolis.ai/';
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const qz = document.getElementById('qz'), body = document.getElementById('qz-body');
+const bars = qz.querySelectorAll('.qz-prog i');
+const S = {step:0, props:null, jobs:[], name:'', email:'', plan:'Autopilot', from:''};
+const PROPS = [['1','1 property'],['2-3','2 to 3'],['4-10','4 to 10'],['11+','11 or more']];
+const JOBS = [['rent','Chasing rent','Reminders and polite chasing when it\'s late'],['compliance','Certificates and compliance','Gas, electrical, EPC, deposit'],['repairs','Repairs','Tenant reports it, a vetted trade is booked'],['relets','Relets','Relisting when a tenant gives notice'],['accounts','Accounts','Income and expenses ready for your accountant']];
+const N = {'1':1,'2-3':2,'4-10':4,'11+':11};
+const autopilot = n => Math.max(30, 15*Math.min(n,10) + 10*Math.max(0,n-10));
+const choosePlan = () => {
+  const doing = S.jobs.some(j => ['rent','repairs','relets'].includes(j));
+  if (S.props === '1' && !doing) return 'Free';
+  return doing ? 'Autopilot' : 'Essentials';
+};
+const signupUrl = () => {
+  const u = new URL(APP); u.searchParams.set('signup','1');
+  if (S.email) u.searchParams.set('email', S.email);
+  if (S.name) u.searchParams.set('name', S.name);
+  u.searchParams.set('plan', S.plan.toLowerCase());
+  return u.toString();
+};
+const track = (e, p) => { try { window.plausible && plausible(e, p ? {props:p} : undefined) } catch(_){} };
+const send = data => {
+  if (!LEAD_WEBHOOK) return;
+  const b = new URLSearchParams(data);
+  try { if (navigator.sendBeacon && navigator.sendBeacon(LEAD_WEBHOOK, b)) return; } catch(_){}
+  fetch(LEAD_WEBHOOK, {method:'POST', mode:'no-cors', body:b}).catch(()=>{});
+};
+const views = [
+() => `<h2 id="qz-h">How many properties do you let?</h2><p class="qz-sub">Three quick questions and we'll set up the right plan for you.</p>
+<div class="qz-opts">${PROPS.map(([k,l])=>`<button class="qz-opt" data-props="${k}" aria-pressed="${S.props===k}">${l}</button>`).join('')}</div>`,
+() => `<h2 id="qz-h">What should Monopolis take off your plate?</h2><p class="qz-sub">Pick as many as you like.</p>
+<div class="qz-opts">${JOBS.map(([k,l,s])=>`<button class="qz-opt" data-job="${k}" aria-pressed="${S.jobs.includes(k)}"><span>${l}<small>${s}</small></span></button>`).join('')}</div>
+<p class="qz-err" id="qz-err">Pick at least one.</p>
+<div class="qz-nav"><button class="btn ghost" data-go="back">Back</button><button class="btn" data-go="jobs">Next</button></div>`,
+() => `<h2 id="qz-h">Where should we send your plan?</h2><p class="qz-sub">We'll save your answers so you can pick up where you left off.</p>
+<form id="qz-form" novalidate>
+<label for="qz-n">First name</label><input id="qz-n" type="text" autocomplete="given-name" value="${S.name.replace(/"/g,'&quot;')}" required>
+<label for="qz-e">Email</label><input id="qz-e" type="email" autocomplete="email" inputmode="email" value="${S.email.replace(/"/g,'&quot;')}" required>
+<p class="qz-err" id="qz-err">Please enter your first name and a valid email.</p>
+<p class="qz-note">We'll email you about your Monopolis sign-up and getting set up. You can unsubscribe at any time. See our <a href="/privacy/" target="_blank">privacy notice</a>.</p>
+<div class="qz-nav"><button class="btn ghost" type="button" data-go="back">Back</button><button class="btn" type="submit">See my plan</button></div></form>`,
+() => { const n = N[S.props]||1, cost = autopilot(n), agent = 168*n;
+  const lines = {Free:['Rent and compliance tracking for 1 property','Reminders before anything is due','Upgrade to Autopilot any time'],
+    Essentials:['Everything organised across your properties','AI assistant and portfolio dashboard','£12 a month for up to 3 properties, then £3 each'],
+    Autopilot:['Monopolis chases rent, books repairs and renews certificates','Relets when a tenant gives notice','A weekly report of everything it did']}[S.plan];
+  return `<h2 id="qz-h">${S.name ? S.name + ', h' : 'H'}ere's your plan</h2>
+<div class="qz-plan"><b>Monopolis ${S.plan}</b><ul>${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
+${S.plan==='Autopilot' ? `<p class="qz-save">${n===1?'£30 a month for 1 property':'From £'+cost+' a month for '+n+' properties'}, against roughly £${agent.toLocaleString('en-GB')} with a full-management letting agent.</p>` : ''}</div>
+<p class="qz-note">Start free. No card needed for the free plan, and no contract.</p>
+<div class="qz-nav"><a class="btn" id="qz-go" href="${signupUrl()}">Create my account</a></div>`; }
+];
+const render = () => { body.innerHTML = views[S.step](); bars.forEach((b,i)=>b.classList.toggle('on', i<=S.step));
+  const f = body.querySelector('input,button.qz-opt,.btn'); f && f.focus({preventScroll:true}); };
+let lastFocus = null;
+const open = from => { const saved = store.get('monopolis_lead');
+  if (saved && saved.email) { Object.assign(S, saved); S.step = 3; } else { S.step = 0; }
+  S.from = from || ''; lastFocus = document.activeElement; qz.classList.add('open'); document.body.style.overflow='hidden'; render(); track('Quiz opened', {from:S.from}); };
+const close = () => { qz.classList.remove('open'); document.body.style.overflow=''; lastFocus && lastFocus.focus(); if (S.step<3) track('Quiz closed', {step:String(S.step+1)}); };
+document.addEventListener('click', e => { const a = e.target.closest('a[href*="app.monopolis.ai/?signup=1"]');
+  if (!a || a.id==='qz-go' || e.metaKey || e.ctrlKey) return; e.preventDefault(); open(a.textContent.trim()); });
+document.getElementById('qz-x').addEventListener('click', close);
+qz.addEventListener('click', e => { if (e.target === qz) close(); });
+document.addEventListener('keydown', e => { if (e.key==='Escape' && qz.classList.contains('open')) close(); });
+body.addEventListener('click', e => {
+  const t = e.target.closest('button,a'); if (!t) return;
+  if (t.dataset.props) { S.props = t.dataset.props; S.step = 1; render(); return; }
+  if (t.dataset.job) { const k = t.dataset.job; S.jobs = S.jobs.includes(k) ? S.jobs.filter(x=>x!==k) : [...S.jobs, k]; t.setAttribute('aria-pressed', S.jobs.includes(k)); return; }
+  if (t.dataset.go==='back') { S.step--; render(); return; }
+  if (t.dataset.go==='jobs') { if (!S.jobs.length) { document.getElementById('qz-err').style.display='block'; return; } S.step = 2; render(); return; }
+  if (t.id==='qz-go') { track('Quiz to sign-up', {plan:S.plan}); }
+});
+body.addEventListener('submit', e => { e.preventDefault();
+  const n = document.getElementById('qz-n').value.trim(), m = document.getElementById('qz-e').value.trim();
+  if (!n || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) { document.getElementById('qz-err').style.display='block'; return; }
+  S.name = n.slice(0,60); S.email = m.toLowerCase().slice(0,200); S.plan = choosePlan();
+  store.set('monopolis_lead', {props:S.props, jobs:S.jobs, name:S.name, email:S.email, plan:S.plan});
+  send({first_name:S.name, email:S.email, properties:S.props, jobs:S.jobs.join(', '), plan:S.plan, source:'monopolis.ai quiz', clicked:S.from, page:location.pathname});
+  track('Lead', {plan:S.plan, properties:S.props}); S.step = 3; render(); });
+}
+</script>
+
 </body>
 </html>

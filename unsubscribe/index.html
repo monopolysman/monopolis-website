@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unsubscribe · Monopolis.ai</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F8F4,#0B1F1B);--card:light-dark(#FFFFFF,#123029);--ink:light-dark(#10302A,#E8F2EC);--body:light-dark(#3D4A45,#B9CFC6);--line:light-dark(#D6E5DC,#24493F);--acc:#1F8A5B}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:var(--bg);color:var(--body);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px;box-sizing:border-box}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px;max-width:460px;width:100%}
+h1{font:700 26px "DM Sans",Inter,system-ui,sans-serif;color:var(--ink);margin:0 0 10px}
+p{margin:0 0 12px}a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main class="card">
+<h1 id="h">You're unsubscribed</h1>
+<p id="t">We won't send you any more reminder emails about your Monopolis sign-up.</p>
+<p>Changed your mind? You can still <a href="https://app.monopolis.ai/?signup=1">set up Monopolis</a> any time, or email <a href="mailto:ae@monopolys.ai">ae@monopolys.ai</a>.</p>
+<p><a href="/">Back to Monopolis.ai</a></p>
+</main>
+<script>
+{
+const LEAD_WEBHOOK = '';
+const e = (new URLSearchParams(location.search).get('e') || '').trim().toLowerCase();
+if (!e || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) {
+  document.getElementById('h').textContent = 'Unsubscribe';
+  document.getElementById('t').textContent = 'This link is missing your email address. Reply to any of our emails with "unsubscribe" and we will take you off the list.';
+} else if (LEAD_WEBHOOK) {
+  const b = new URLSearchParams({action:'unsubscribe', email:e});
+  try { if (!(navigator.sendBeacon && navigator.sendBeacon(LEAD_WEBHOOK, b))) fetch(LEAD_WEBHOOK,{method:'POST',mode:'no-cors',body:b}); } catch(_) {}
+}
+try { localStorage.removeItem('monopolis_lead'); } catch(_) {}
+}
+</script>
+</body>
+</html>
