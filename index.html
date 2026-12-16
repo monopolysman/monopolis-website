@@ -92,7 +92,7 @@ p{margin:0}a{color:inherit}
 <div>
 <h1>Your tenants, rent, compliance and repairs, handled.</h1>
 <p class="lead">Monopolis.ai is the property manager for UK landlords. It chases rent, renews certificates before they expire and books repairs, then tells you what it did.</p>
-<p class="price">Free for 1 property. Autopilot from £15 a property a month.</p>
+<p class="price">Free for 1 property. Autopilot from £30 a month, which covers your first 2 properties.</p>
 <div class="ctas"><a class="btn" href="https://app.monopolis.ai/?signup=1">Add your first property free</a><a class="btn ghost" href="#demo">See it work in 2 minutes</a></div>
 <p class="assure">No card needed for the free plan · Cancel any time</p>
 </div>
@@ -345,7 +345,7 @@ showRole('landlords');
 const plans=[
 ['Free','£0','1 property',['Rent and compliance tracking','Reminders','Tenant app','Document storage'],'Start free'],
 ['Essentials','£12','a month for up to 3 properties, then £3 each',['Everything in Free for every property','AI assistant','Portfolio dashboard','Accounts export','Xero and QuickBooks links'],'Start free'],
-['Autopilot','£15','per property a month (minimum £30); £10 each above 10',['Everything in Essentials','Monopolis chases rent','Books repairs with vetted trades','Renews certificates and relets','Weekly report'],'Start Autopilot',1]];
+['Autopilot','£30','a month for up to 2 properties, then £15 each (£10 each from your 11th)',['Everything in Essentials','Monopolis chases rent','Books repairs with vetted trades','Renews certificates and relets','Weekly report'],'Start Autopilot',1]];
 document.getElementById('plans').innerHTML=plans.map(p=>`<div class="plan${p[5]?' hi':''}">${p[5]?'<span class="badge">The AI does the work</span>':''}<h3>${p[0]}</h3><div class="amt">${p[1]}</div><div class="unit">${p[2]}</div><ul>${p[3].map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn${p[5]?'':' ghost'}" ${p[5]?'':'style="color:#F6F8F4;box-shadow:inset 0 0 0 2px #2C5A4F"'} href="https://app.monopolis.ai/?signup=1">${p[4]}</a></div>`).join('');
 
 const faqs=[
