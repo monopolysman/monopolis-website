@@ -40,6 +40,11 @@ p{margin:0}a{color:inherit}
 </script>
 </head>
 <body>
+<style>
+.offerbar{background:#F2B544;color:#10302A;text-align:center;font:600 15px/1.4 Inter,sans-serif;padding:10px 18px}
+.offerbar a{color:#10302A;text-underline-offset:3px}
+</style>
+<div class="offerbar" role="region" aria-label="Christmas offer">🎄 Christmas offer: sign up by 31 January and get 6 months free, every feature included. <a href="https://app.monopolis.ai/?signup=1">Claim it</a> · <a href="/christmas-offer/">Offer terms</a></div>
 
 <style>
 .nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -263,6 +268,7 @@ p{margin:0}a{color:inherit}
 <section class="band pricing" id="pricing"><div class="wrap">
 <p class="kicker">Pricing</p><h2>Start free. Let Monopolis do the work when you're ready.</h2>
 <p class="lead" style="margin-top:14px;color:#CFE3DA">A fraction of a letting agent's fee. No contracts. Cancel any time.</p>
+<p class="lead" style="margin-top:10px;color:#F2B544"><strong>Christmas offer:</strong> start Essentials or Autopilot by 31 January 2027 and get 6 months free. <a href="/christmas-offer/" style="color:#F2B544">Offer terms</a></p>
 <div class="plans" id="plans"></div>
 <div class="vs" aria-label="Monthly cost of managing one property let at £1,400 a month">
 <p style="color:#F6F8F4;font-weight:600">What managing one property costs each month</p>
@@ -371,6 +377,40 @@ document.getElementById('pbar').style.width=((i+1)/steps.length*100)+'%';documen
 view.addEventListener('click',e=>{const t=e.target;if(t.id==='next')i++;else if(t.id==='back')i--;else if(t.id==='again')i=0;else if(t.dataset.a){const a=document.getElementById('ans');a.textContent=t.dataset.a;a.style.display='block';return}else return;render()});
 render();
 }
+</script>
+<style>
+.offerpop{border:0;padding:0;border-radius:20px;max-width:440px;width:calc(100% - 32px);background:var(--deep);color:#CFE3DA;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.offerpop::backdrop{background:rgba(6,20,16,.6)}
+.offerpop .in{padding:32px 28px 26px;position:relative}
+.offerpop h2{color:#F6F8F4;font-size:30px;line-height:1.1;margin:8px 0 10px}
+.offerpop h2 span{color:var(--mint)}
+.offerpop .k{color:var(--amber);font:700 13px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.offerpop p{margin:0 0 18px;font-size:16px}
+.offerpop .btn{display:flex;justify-content:center;width:100%;background:var(--amber);color:#10302A}
+.offerpop .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#CFE3DA;font-size:26px;line-height:1;cursor:pointer}
+.offerpop .x:hover{background:rgba(255,255,255,.08)}
+.offerpop .t{display:block;text-align:center;margin-top:12px;font-size:13px;color:#8FB3A5}
+.offerpop a.t{text-underline-offset:3px}
+</style>
+<dialog class="offerpop" id="offerpop" aria-labelledby="offerpop-h">
+<div class="in">
+<button class="x" type="button" aria-label="Close" data-close>&times;</button>
+<p class="k">🎄 Christmas offer</p>
+<h2 id="offerpop-h">6 months free.<br><span>Every feature.</span></h2>
+<p>Sign up and start a plan by 31 January. Cancel any time before the 6 months end and you pay nothing.</p>
+<a class="btn" href="https://app.monopolis.ai/?signup=1" data-close>Claim 6 months free</a>
+<a class="t" href="/christmas-offer/">Offer terms</a>
+</div>
+</dialog>
+<script>
+(()=>{const d=document.getElementById('offerpop'),K='mpOfferSeen2026';
+if(!d||!d.showModal||Date.now()>Date.parse('2027-01-31T23:59:59Z'))return;
+try{if(localStorage.getItem(K))return}catch(e){return}
+const seen=()=>{try{localStorage.setItem(K,'1')}catch(e){}};
+d.addEventListener('close',seen);
+d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});
+setTimeout(()=>{if(!document.querySelector('dialog[open]')){d.showModal();seen()}},6000);
+})();
 </script>
 </body>
 </html>
