@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up | Monopolis.ai</title>
+<meta name="robots" content="noindex">
+<script>
+// Easy-to-say address for the app's form. Extra details in the link, such as campaign tags, are passed on.
+{const extra=new URLSearchParams(location.search);extra.delete('signup');
+location.replace('https://app.monopolis.ai/?signup=1'+(extra.size?'&'+extra:''))}
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://app.monopolis.ai/?signup=1"></noscript>
+</head>
+<body>
+<p><a href="https://app.monopolis.ai/?signup=1">Sign up for Monopolis</a></p>
+</body>
+</html>
