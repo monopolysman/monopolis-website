@@ -436,8 +436,8 @@ render();
 </div>
 </dialog>
 <script>
-(()=>{const d=document.getElementById('offerpop'),K='mpOfferSeen2026';
-if(!d||!d.showModal||Date.now()>Date.parse('2027-01-31T23:59:59Z'))return;
+(()=>{const d=document.getElementById('offerpop'),K='mpFirstMonthSeen';
+if(!d||!d.showModal)return;
 try{if(localStorage.getItem(K))return}catch(e){return}
 const seen=()=>{try{localStorage.setItem(K,'1')}catch(e){}};
 d.addEventListener('close',seen);
